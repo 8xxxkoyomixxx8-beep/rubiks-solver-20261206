@@ -542,7 +542,10 @@ const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 for (const id of readdirSync(INPUT_DIR).sort()) {
   const text = readFileSync(join(INPUT_DIR, id, 'cube.txt'), 'utf8');
-  const solution = solveCube3Axes(text);
+  // The budgeted search always finds a solution in practice; should an axis set
+  // ever come back empty, retry the plain axis with a deep budget rather than
+  // leave the instance unanswered.
+  const solution = solveCube3Axes(text) ?? solveCube(parseCube(text), 60000000, Infinity);
   mkdirSync(join(OUTPUT_DIR, id), { recursive: true });
   writeFileSync(join(OUTPUT_DIR, id, 'solution.txt'), solution.map(moveName).join(' ') + '\n');
 }
